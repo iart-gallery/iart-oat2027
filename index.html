@@ -26,7 +26,9 @@
             background-color: #ffffff;
             -webkit-font-smoothing: antialiased;
         }
-
+body, h1, h2, h3, p, span, button, a {
+    font-family: "PingFang TC", "蘋方-繁", -apple-system, BlinkMacSystemFont, sans-serif !important;
+}
         body {
             overflow-x: hidden;
             margin: 0;
@@ -55,7 +57,7 @@
 
         /* 模擬 Ocula 首頁的白光發光質感 */
         .ocula-glow {
-            text-shadow: 0 0 18px rgba(255, 255, 255, 0.85),
+            text-shadow: 0 0 18px rgba(255, 255, 255, 0.75),
                          0 0 36px rgba(255, 255, 255, 0.45);
         }
 
@@ -135,10 +137,10 @@
         
         <!-- 4張藝廊空間輪播背景圖 (之後上傳 GitHub 時可替換為你的 gallery-1.jpg ~ gallery-4.jpg) -->
         <div id="hero-carousel" class="absolute inset-0 pointer-events-none">
-            <div class="hero-slide active" style="background-image: url('https://images.unsplash.com/photo-1577083552431-6e5fd01988ec?auto=format&fit=crop&w=2000&q=85');"></div>
-            <div class="hero-slide" style="background-image: url('https://images.unsplash.com/photo-1518998053901-5348d3961a04?auto=format&fit=crop&w=2000&q=85');"></div>
-            <div class="hero-slide" style="background-image: url('https://images.unsplash.com/photo-1545989253-02cc26577f88?auto=format&fit=crop&w=2000&q=85');"></div>
-            <div class="hero-slide" style="background-image: url('https://images.unsplash.com/photo-1513364776144-60967b0f800f?auto=format&fit=crop&w=2000&q=85');"></div>
+            <div class="hero-slide active" style="background-image: url('hero-1.jpg');"></div>
+            <div class="hero-slide" style="background-image: url('hero-2.jpg');"></div>
+            <div class="hero-slide" style="background-image: url('hero-3.jpg');"></div>
+            <div class="hero-slide" style="background-image: url('hero-4.jpg');"></div>
         </div>
 
         <!-- 深色質感遮罩，確保白色文字與發光標題清晰可讀 -->
@@ -150,9 +152,11 @@
             <!-- iart Logo + IART GALLERY 標題 (附白光發光效果) -->
             <!-- 提示：若你有透明背景的官方 Logo PNG/SVG，可將下方的 <svg> 替換為 <img src="logo-white.png" class="h-14 md:h-16 ocula-logo-glow"> -->
             <div class="flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4 mb-3">
-                <img src="logo-white.png" alt="IART GALLERY" class="h-12 md:h-14 w-auto object-contain drop-shadow-[0_0_12px_rgba(255,255,255,0.85)]">
-                <h1 class="text-3xl sm:text-4xl md:text-[42px] font-medium tracking-[0.14em] text-white ocula-glow leading-tight">
-                    IART GALLERY
+    <img src="logo-white.png" alt="IART GALLERY" class="h-16 md:h-20 w-auto object-contain drop-shadow-[0_0_8px_rgba(255,255,255,0.75)]">
+    <h1 style="font-family: 'PingFang TC', '蘋方-繁', sans-serif;" class="text-3xl sm:text-4xl md:text-[42px] font-medium tracking-[0.1em] text-white ocula-glow leading-tight">
+        IART GALLERY
+    </h1>
+</div>
                 </h1>
             </div>
 
@@ -205,7 +209,7 @@
         
         <!-- 區塊標題與全寬細線 -->
         <div class="w-full text-center mb-10 md:mb-14">
-            <h2 class="text-xl sm:text-2xl md:text-[26px] font-normal tracking-[0.18em] text-[#1a1a1a] uppercase pb-4 border-b border-neutral-300">
+            <h2 class="text-xl sm:text-2xl md:text-[26px] font-normal tracking-[0.1em] text-[#1a1a1a] uppercase pb-4 border-b border-neutral-300">
                 ARTWORK LIST
             </h2>
         </div>
@@ -324,7 +328,7 @@
         
         <!-- 區塊標題與全寬細線 -->
         <div class="w-full text-center mb-12 md:mb-16">
-            <h2 class="text-xl sm:text-2xl md:text-[26px] font-normal tracking-[0.18em] text-[#1a1a1a] uppercase pb-4 border-b border-neutral-300">
+            <h2 class="text-xl sm:text-2xl md:text-[26px] font-normal tracking-[0.1em] text-[#1a1a1a] uppercase pb-4 border-b border-neutral-300">
                 ARTIST
             </h2>
         </div>
@@ -336,7 +340,7 @@
             <div class="w-full max-w-[260px] flex-shrink-0 flex flex-col items-center md:items-start text-center md:text-left">
                 <div class="w-[210px] sm:w-[225px] aspect-[4/5] bg-neutral-100 overflow-hidden mb-5">
                     <img id="artist-portrait" 
-                         src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=600&q=85" 
+                         src="kanako ozawa.jpg" 
                          alt="小澤香奈子 Kanako Ozawa" 
                          class="w-full h-full object-cover">
                 </div>
