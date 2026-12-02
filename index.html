@@ -1,0 +1,969 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>愛上藝廊 IART GALLERY | ONE ART Taipei</title>
+    <!-- 引入 Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 引入 Noto Sans TC 作為蘋方繁體的跨平台高質感備援字體 -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <!-- 引入 PapaParse 用於解析 Google Sheets CSV 庫存資料 -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+
+    <style>
+        /* 全局字體設定：優先使用蘋方繁 (PingFang TC)，英文之後可隨時於此替換 */
+        :root {
+            --font-primary: 'PingFang TC', '苹方-繁', 'Heiti TC', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+
+        html {
+            scroll-behavior: smooth;
+            font-family: var(--font-primary);
+            color: #1a1a1a;
+            background-color: #ffffff;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        body {
+            overflow-x: hidden;
+            margin: 0;
+        }
+
+        /* =========================================================
+           1. Hero 區塊：Figma Smart Animate 規格輪播與白光效果
+           Delay: 3000ms | Duration: 1800ms | Easing: ease-out
+           ========================================================= */
+        .hero-slide {
+            position: absolute;
+            inset: 0;
+            background-size: cover;
+            background-position: center;
+            opacity: 0;
+            transform: scale(1.04);
+            transition: opacity 1800ms ease-out, transform 4800ms ease-out;
+            will-change: opacity, transform;
+        }
+
+        .hero-slide.active {
+            opacity: 1;
+            transform: scale(1);
+            z-index: 1;
+        }
+
+        /* 模擬 Ocula 首頁的白光發光質感 */
+        .ocula-glow {
+            text-shadow: 0 0 18px rgba(255, 255, 255, 0.85),
+                         0 0 36px rgba(255, 255, 255, 0.45);
+        }
+
+        .ocula-logo-glow {
+            filter: drop-shadow(0 0 12px rgba(255, 255, 255, 0.85))
+                    drop-shadow(0 0 26px rgba(255, 255, 255, 0.45));
+        }
+
+        /* =========================================================
+           2. 頁面上下滑動漸入漸出動畫 (Scroll Reveal)
+           ========================================================= */
+        .reveal-section {
+            opacity: 0;
+            transform: translateY(28px);
+            transition: opacity 950ms cubic-bezier(0.22, 1, 0.36, 1),
+                        transform 950ms cubic-bezier(0.22, 1, 0.36, 1);
+            will-change: opacity, transform;
+        }
+
+        .reveal-section.is-visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* =========================================================
+           3. 右側作品縮圖條列：隱藏原生捲軸 & 懸停浮動放大
+           ========================================================= */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        .thumb-item {
+            transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1),
+                        box-shadow 320ms cubic-bezier(0.22, 1, 0.36, 1),
+                        border-color 250ms ease,
+                        opacity 250ms ease;
+        }
+
+        .thumb-item:hover {
+            transform: scale(1.09) translateY(-2px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.14);
+            z-index: 10;
+        }
+
+        .thumb-item.active {
+            border-color: #111111;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+        }
+
+        /* 主作品切換淡入動畫 */
+        .artwork-fade {
+            animation: artworkFadeIn 450ms ease-out forwards;
+        }
+
+        @keyframes artworkFadeIn {
+            from {
+                opacity: 0.25;
+                transform: scale(0.99);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+    </style>
+</head>
+<body class="bg-white text-[#1a1a1a] selection:bg-black selection:text-white">
+
+    <!-- =========================================================
+         區塊 1：頂部藝廊簡介與輪播背景 (HERO SECTION)
+         ========================================================= -->
+    <header class="relative w-full min-h-[620px] md:min-h-[700px] lg:min-h-[740px] flex items-center justify-center overflow-hidden bg-neutral-900">
+        
+        <!-- 4張藝廊空間輪播背景圖 (之後上傳 GitHub 時可替換為你的 gallery-1.jpg ~ gallery-4.jpg) -->
+        <div id="hero-carousel" class="absolute inset-0 pointer-events-none">
+            <div class="hero-slide active" style="background-image: url('https://images.unsplash.com/photo-1577083552431-6e5fd01988ec?auto=format&fit=crop&w=2000&q=85');"></div>
+            <div class="hero-slide" style="background-image: url('https://images.unsplash.com/photo-1518998053901-5348d3961a04?auto=format&fit=crop&w=2000&q=85');"></div>
+            <div class="hero-slide" style="background-image: url('https://images.unsplash.com/photo-1545989253-02cc26577f88?auto=format&fit=crop&w=2000&q=85');"></div>
+            <div class="hero-slide" style="background-image: url('https://images.unsplash.com/photo-1513364776144-60967b0f800f?auto=format&fit=crop&w=2000&q=85');"></div>
+        </div>
+
+        <!-- 深色質感遮罩，確保白色文字與發光標題清晰可讀 -->
+        <div class="absolute inset-0 bg-black/45 bg-gradient-to-b from-black/50 via-black/40 to-black/60 z-[2]"></div>
+
+        <!-- 固定於輪播上方的藝廊資訊與按鈕 -->
+        <div class="relative z-10 w-full max-w-4xl mx-auto px-6 py-16 md:py-24 text-center text-white flex flex-col items-center">
+            
+            <!-- iart Logo + IART GALLERY 標題 (附白光發光效果) -->
+            <!-- 提示：若你有透明背景的官方 Logo PNG/SVG，可將下方的 <svg> 替換為 <img src="logo-white.png" class="h-14 md:h-16 ocula-logo-glow"> -->
+            <div class="flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4 mb-3">
+                <svg class="h-14 md:h-16 w-auto ocula-logo-glow" viewBox="0 0 185 80" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="iart logo">
+                    <!-- 藝術手寫體 iart 標誌與愛心點綴 -->
+                    <path d="M35 16C33 12 27 12 26 17C25 21 31 25 35 28C39 25 45 21 44 17C43 12 37 12 35 16Z" fill="#E87A3D"/>
+                    <path d="M28 34C26 45 23 57 25 63C26 66 30 65 33 61" stroke="white" stroke-width="5.2" stroke-linecap="round"/>
+                    <path d="M62 42C55 41 46 47 45 56C44 63 50 66 56 62C61 58 64 50 65 44C64 52 64 60 67 63C69 65 73 63 76 59" stroke="white" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M90 43C90 50 89 58 89 63M90 52C93 45 99 41 106 42" stroke="white" stroke-width="5.2" stroke-linecap="round"/>
+                    <path d="M126 24C123 39 121 53 123 61C124 65 129 65 134 61M114 39H138" stroke="white" stroke-width="5.2" stroke-linecap="round"/>
+                </svg>
+                <h1 class="text-3xl sm:text-4xl md:text-[42px] font-medium tracking-[0.14em] text-white ocula-glow leading-tight">
+                    IART GALLERY
+                </h1>
+            </div>
+
+            <!-- 副標題與展位號碼 -->
+            <p class="text-lg sm:text-xl md:text-[22px] font-medium tracking-[0.12em] text-white/95 mb-8 md:mb-10 drop-shadow">
+                愛上藝廊 <span class="mx-2 font-light opacity-75">|</span> <span id="booth-number">Room 0000</span>
+            </p>
+
+            <!-- 藝廊簡介文案 -->
+            <p class="max-w-2xl text-sm sm:text-[15px] md:text-base leading-[1.95] tracking-[0.04em] text-white/95 font-normal mb-9 md:mb-11 drop-shadow-sm">
+                成立於2014年秋季的愛上藝廊，以半開放式的空間規劃拉近與民眾的互動，營造出親和之感；如美術館般沈靜的展間與當代藝術展覽的策劃與推廣，分享雋永的藝術創作，實踐愛上藝廊以藝術療癒、轉化心境、使美學融入生活的志願，亦為這瞬息萬變的世代與這座科技之城，帶來一股溫厚宜人的藝術氛圍。
+            </p>
+
+            <!-- 加入藝術之友 CTA 按鈕 -->
+            <a href="https://docs.google.com/forms/d/1RbbNerfNEy_SdmrUprGuWbsTOTQpzF59WiwfxNvuk0g/edit" 
+               target="_blank" 
+               rel="noopener noreferrer"
+               class="inline-flex items-center justify-center bg-[#0d0d0d] hover:bg-white text-white hover:text-black border border-white/25 hover:border-white text-sm sm:text-[15px] font-medium tracking-[0.15em] px-12 sm:px-16 py-3.5 rounded-md transition-all duration-300 shadow-lg hover:shadow-xl mb-6">
+                加入藝術之友
+            </a>
+
+            <!-- 社群平台按鈕 (Facebook & Instagram) -->
+            <div class="flex items-center justify-center gap-4">
+                <a href="https://www.facebook.com/gallery.iart" 
+                   target="_blank" 
+                   rel="noopener noreferrer"
+                   aria-label="愛上藝廊 Facebook"
+                   class="w-10 h-10 rounded bg-[#0d0d0d]/90 hover:bg-white text-white hover:text-black border border-white/20 flex items-center justify-center transition-all duration-300 shadow">
+                    <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24">
+                        <path d="M14 13.5h2.5l1-4H14v-2c0-1.03 0-2 2-2h1.5V2.14c-.326-.043-1.557-.14-2.857-.14C11.928 2 10 3.657 10 6.7v2.8H7v4h3V22h4v-8.5z"/>
+                    </svg>
+                </a>
+                <a href="https://www.instagram.com/iart_gallery/" 
+                   target="_blank" 
+                   rel="noopener noreferrer"
+                   aria-label="愛上藝廊 Instagram"
+                   class="w-10 h-10 rounded bg-[#0d0d0d]/90 hover:bg-white text-white hover:text-black border border-white/20 flex items-center justify-center transition-all duration-300 shadow">
+                    <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24">
+                        <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/>
+                    </svg>
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- =========================================================
+         區塊 2：作品清單 ARTWORK LIST (Gagosian OVR 瀏覽模式)
+         ========================================================= -->
+    <section id="artwork-section" class="reveal-section w-full max-w-[1280px] mx-auto px-5 sm:px-8 md:px-12 pt-14 md:pt-20 pb-16 md:pb-24">
+        
+        <!-- 區塊標題與全寬細線 -->
+        <div class="w-full text-center mb-10 md:mb-14">
+            <h2 class="text-xl sm:text-2xl md:text-[26px] font-normal tracking-[0.18em] text-[#1a1a1a] uppercase pb-4 border-b border-neutral-300">
+                ARTWORK LIST
+            </h2>
+        </div>
+
+        <!-- 載入狀態提示 (僅在連線 Google Sheets 讀取時短暫出現) -->
+        <div id="loading-indicator" class="hidden text-center py-8 text-sm text-neutral-500 tracking-widest">
+            正在同步最新展品清單...
+        </div>
+
+        <!-- 主要展示與右側縮圖列容器 -->
+        <div class="relative flex flex-col lg:flex-row items-center lg:items-start justify-center gap-8 lg:gap-10">
+            
+            <!-- 左側/中央：選中作品主圖與資訊 (置中對齊) -->
+            <div class="w-full lg:flex-1 flex flex-col items-center lg:pl-16">
+                
+                <!-- 作品大圖框架 (點擊開啟全螢幕 Lightbox) -->
+                <div class="group relative w-full max-w-[540px] aspect-square bg-[#f7f7f7] flex items-center justify-center overflow-hidden cursor-zoom-in mb-7"
+                     onclick="openLightbox()"
+                     title="點擊全螢幕檢視作品細節">
+                    <img id="main-artwork-img" 
+                         src="" 
+                         alt="Selected Artwork" 
+                         class="w-full h-full object-contain transition-transform duration-500 group-hover:scale-[1.02]">
+                    
+                    <!-- 角落極簡放大提示圖示 -->
+                    <div class="absolute bottom-3 right-3 bg-white/85 backdrop-blur-sm text-neutral-700 p-2 rounded-full opacity-70 group-hover:opacity-100 transition-opacity shadow-sm pointer-events-none">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M11 19a8 8 0 100-16 8 8 0 000 16zm0-11v6m-3-3h6"/>
+                        </svg>
+                    </div>
+                </div>
+
+                <!-- 作品文字資訊區 (完全比照設計圖置中排布) -->
+                <div class="w-full max-w-[540px] text-center space-y-1.5 px-2">
+                    <!-- 藝術家中文名 英文名 -->
+                    <p id="artwork-artist" class="text-[15px] sm:text-base font-medium tracking-[0.06em] text-[#1a1a1a]">
+                        小澤香奈子 Kanako Ozawa
+                    </p>
+                    <!-- 作品名稱 -->
+                    <h3 id="artwork-title" class="text-base sm:text-[17px] font-medium tracking-[0.05em] text-[#1a1a1a]">
+                        作品名稱
+                    </h3>
+                    <!-- 作品媒材、尺寸、年份 -->
+                    <p id="artwork-specs" class="text-xs sm:text-[13px] text-neutral-500 tracking-[0.04em] pt-1">
+                        作品媒材、尺寸、年份
+                    </p>
+                    <!-- 作品價格 / 已售出狀態 -->
+                    <div class="pt-1 pb-4">
+                        <span id="artwork-price" class="inline-block text-xs sm:text-[13px] text-neutral-600 tracking-[0.06em]">
+                            價格請洽詢
+                        </span>
+                    </div>
+
+                    <!-- 洽詢購買按鈕 -->
+                    <div>
+                        <button id="inquire-btn"
+                                onclick="openInquiryModal()"
+                                class="inline-flex items-center justify-center bg-[#0d0d0d] hover:bg-neutral-800 active:scale-[0.99] text-white text-sm sm:text-[15px] font-medium tracking-[0.18em] px-14 sm:px-16 py-3 rounded-md transition-all duration-200 shadow-sm cursor-pointer">
+                            洽詢購買
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 右側(桌面版) / 下方(手機版)：作品縮圖導覽列 + 上下箭頭 -->
+            <div class="w-full lg:w-[76px] flex flex-row lg:flex-col items-center justify-center select-none mt-2 lg:mt-0">
+                
+                <!-- 上箭頭按鈕 (手機版為左箭頭) -->
+                <button id="thumb-prev-btn"
+                        onclick="scrollThumbnails(-1)"
+                        aria-label="上一批作品"
+                        class="p-2.5 text-neutral-400 hover:text-black transition-colors cursor-pointer flex-shrink-0">
+                    <!-- 桌面版向上箭頭 -->
+                    <svg class="hidden lg:block w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M5 15l7-7 7 7"/>
+                    </svg>
+                    <!-- 手機版向左箭頭 -->
+                    <svg class="block lg:hidden w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
+                    </svg>
+                </button>
+
+                <!-- 縮圖捲動容器 (可容納 30+ 件作品，桌面版限高顯示約 8-9 件，其餘透過箭頭或滾輪瀏覽) -->
+                <div id="thumbnail-strip"
+                     class="no-scrollbar flex flex-row lg:flex-col items-center gap-2.5 sm:gap-3 overflow-x-auto lg:overflow-y-auto max-w-[calc(100vw-110px)] lg:max-w-none lg:h-[490px] py-2 px-2">
+                    <!-- 縮圖將由 JavaScript 動態渲染 -->
+                </div>
+
+                <!-- 下箭頭按鈕 (手機版為右箭頭) -->
+                <button id="thumb-next-btn"
+                        onclick="scrollThumbnails(1)"
+                        aria-label="下一批作品"
+                        class="p-2.5 text-neutral-400 hover:text-black transition-colors cursor-pointer flex-shrink-0">
+                    <!-- 桌面版向下箭頭 -->
+                    <svg class="hidden lg:block w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
+                    </svg>
+                    <!-- 手機版向右箭頭 -->
+                    <svg class="block lg:hidden w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
+                    </svg>
+                </button>
+
+                <!-- 作品頁碼計數器 (例如 1 / 12) -->
+                <div id="artwork-counter" class="hidden lg:block text-[11px] text-neutral-400 tracking-widest mt-1">
+                    1 / 12
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- =========================================================
+         區塊 3：藝術家簡歷 ARTIST (無按鈕，純文字與肖像)
+         ========================================================= -->
+    <section id="artist-section" class="reveal-section w-full max-w-[1280px] mx-auto px-5 sm:px-8 md:px-12 pt-4 pb-20 md:pb-28">
+        
+        <!-- 區塊標題與全寬細線 -->
+        <div class="w-full text-center mb-12 md:mb-16">
+            <h2 class="text-xl sm:text-2xl md:text-[26px] font-normal tracking-[0.18em] text-[#1a1a1a] uppercase pb-4 border-b border-neutral-300">
+                ARTIST
+            </h2>
+        </div>
+
+        <!-- 藝術家左右雙欄佈局 (比照設計圖比例) -->
+        <div class="max-w-[920px] mx-auto flex flex-col md:flex-row items-center md:items-start justify-center gap-10 md:gap-14 lg:gap-16">
+            
+            <!-- 左欄：藝術家肖像、中英文姓名與學經歷 -->
+            <div class="w-full max-w-[260px] flex-shrink-0 flex flex-col items-center md:items-start text-center md:text-left">
+                <div class="w-[210px] sm:w-[225px] aspect-[4/5] bg-neutral-100 overflow-hidden mb-5">
+                    <img id="artist-portrait" 
+                         src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=600&q=85" 
+                         alt="小澤香奈子 Kanako Ozawa" 
+                         class="w-full h-full object-cover">
+                </div>
+
+                <h3 id="artist-bio-name" class="text-[19px] sm:text-[21px] font-medium tracking-[0.04em] text-[#1a1a1a] mb-4">
+                    小澤香奈子 Kanako Ozawa
+                </h3>
+
+                <div id="artist-education" class="text-xs sm:text-[13px] leading-[1.85] text-neutral-600 space-y-0.5">
+                    <p>1988 生於日本千葉縣</p>
+                    <p>2010 畢業於東京工藝大學 媒體藝術系</p>
+                    <p>2011 於“Art-studio Petite poupee”學習雕塑造型</p>
+                    <p>2013 於「頑仙漆房」師從大西長利(Nagatoshi Onishi)學習漆藝</p>
+                </div>
+            </div>
+
+            <!-- 右欄：個展與聯展完整經歷 -->
+            <div class="w-full flex-1 text-xs sm:text-[13px] leading-[1.9] text-neutral-700 space-y-6">
+                
+                <!-- 個展 -->
+                <div>
+                    <h4 class="font-medium text-[#1a1a1a] mb-1.5 tracking-wider">個展</h4>
+                    <ul id="artist-solo-list" class="space-y-0.5">
+                        <li>2014 Gallery Tomura，東京</li>
+                        <li>2015 gallery a cube，韓國('18)</li>
+                        <li>2018《Soft Advocate》，iart Gallery，台灣('21, '26)</li>
+                        <li>2021《sijimanosorane》，TomuraLee，東京</li>
+                        <li>2023《MY LITTLE PLANET》，yee society，香港</li>
+                        <li>2024 個展《しろくゆらす(白搖搖)》，京都蔦屋書店，京都/日本</li>
+                        <li>2025《Small Livings in Our Daily Life》，Dorothy Circus Gallery，倫敦</li>
+                        <li>2025《Morninglogiae》，TomuraLee，東京</li>
+                        <li>2026《Floating Realities》，iart Gallery，台灣</li>
+                    </ul>
+                </div>
+
+                <!-- 聯展 -->
+                <div>
+                    <h4 class="font-medium text-[#1a1a1a] mb-1.5 tracking-wider">聯展</h4>
+                    <ul id="artist-group-list" class="space-y-0.5">
+                        <li>2011 Design Festa，東京國際展示場(Tokyo Big Sight)，東京('12)</li>
+                        <li>2012 台北國際藝術博覽會(Art Taipei 2012)，Gallery Tomura，台北，台灣('13)</li>
+                        <li>2013 東京藝術博覽會(Art Fair Tokyo 2013)，Gallery Tomura，東京('15, '17)</li>
+                        <li>2014 聯展《FRESH OFF THE ROCKET SHIP》，波特蘭</li>
+                        <li>2015 釜山國際畫廊博覽會(BAMA 2015) / gallery a cube，韓國</li>
+                        <li>2015 釜山國際藝術博覽會(ART BUSAN 2015) / gallery a cube，韓國</li>
+                        <li>2015 韓國國際藝術博覽會(KIAF 2015) / gallery a cube，韓國('16, '17, '18)</li>
+                        <li>2017 米蘭平價藝術博覽會(Affordable Art Fair Milan 2017) / gallery a cube，米蘭</li>
+                        <li>2017 香港錦繡藝術博覽會(HARBOUR ART FAIR 2017) / gallery a cube，香港</li>
+                        <li>2018 大邱藝術博覽會特別企劃(Daegu Art fair Special Project)，大邱，韓國</li>
+                        <li>2019 東京藝術博覽會(Art Fair Tokyo 2019) / TomuraLee，東京('21, '23, '25)</li>
+                        <li>2021 韓國國際藝術博覽會(KIAF 2021) / TomuraLee，韓國('22, '23)</li>
+                        <li>2022《Please, Please Me》/ p/zzzz Gallery，台灣</li>
+                        <li>2022 福岡亞洲藝術博覽會(AFAF 2022) / TomuraLee，福岡</li>
+                        <li>2022《Living with Art》/ PACIFIC PLACE HOME STORE，香港</li>
+                        <li>2022《MY FIRST ART》/ 伊勢丹新宿店(Isetan shinjuku)，東京</li>
+                        <li>2022 大邱國際藝術博覽會(Diaf 2022) / TomuraLee，大邱，韓國</li>
+                        <li>2025 菲律賓藝術博覽會(Art Fair Philippines) / TomuraLee，馬尼拉('26)</li>
+                        <li>2025 聯展《Loud Silence》/ THINKSPACE PROJECTS，洛杉磯</li>
+                        <li>2026 首爾藝術沙龍(Seoul Art Salon) / TomuraLee，首爾</li>
+                        <li>2026 聯展 / Gallery A8T，仙台</li>
+                    </ul>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- =========================================================
+         頁尾 FOOTER
+         ========================================================= -->
+    <footer class="w-full bg-[#0d0d0d] text-white/85 py-6 text-center text-xs tracking-[0.1em]">
+        © 2027 Iart Gallery. All Rights Reserved.
+    </footer>
+
+    <!-- =========================================================
+         全螢幕作品大圖燈箱 (LIGHTBOX MODAL) - 附右上角 X 關閉按鈕
+         ========================================================= -->
+    <div id="lightbox-modal" 
+         class="fixed inset-0 z-50 hidden bg-black/95 backdrop-blur-sm flex items-center justify-center p-4 sm:p-8 opacity-0 transition-opacity duration-300"
+         onclick="closeLightboxOnBackdrop(event)">
+        
+        <!-- 右上角 X 關閉按鈕 -->
+        <button onclick="closeLightbox()" 
+                aria-label="關閉全螢幕預覽"
+                class="fixed top-5 right-5 sm:top-7 sm:right-8 z-50 w-11 h-11 rounded-full bg-white/10 hover:bg-white/25 text-white flex items-center justify-center transition-colors cursor-pointer">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+            </svg>
+        </button>
+
+        <!-- 全螢幕大圖與底部說明 -->
+        <div class="max-w-5xl max-h-full flex flex-col items-center justify-center">
+            <img id="lightbox-img" 
+                 src="" 
+                 alt="Full Screen Artwork" 
+                 class="max-w-full max-h-[80vh] object-contain select-none shadow-2xl">
+            <div class="mt-4 text-center text-white/90">
+                <p id="lightbox-caption-title" class="text-sm sm:text-base font-medium tracking-wider"></p>
+                <p id="lightbox-caption-specs" class="text-xs text-white/60 mt-1 tracking-wide"></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- =========================================================
+         藏家洽詢購買視窗 (COLLECTOR INQUIRY MODAL)
+         解決手機掃 QR Code 時 LINE/IG 瀏覽器阻擋 mailto 的問題
+         ========================================================= -->
+    <div id="inquiry-modal" 
+         class="fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-xs flex items-center justify-center p-4"
+         onclick="closeInquiryOnBackdrop(event)">
+        <div class="bg-white w-full max-w-md rounded-lg shadow-2xl p-6 sm:p-8 relative animate-[artworkFadeIn_250ms_ease-out]">
+            
+            <!-- 關閉按鈕 -->
+            <button onclick="closeInquiryModal()" 
+                    aria-label="關閉洽詢視窗"
+                    class="absolute top-4 right-4 w-9 h-9 rounded-full text-neutral-400 hover:text-black hover:bg-neutral-100 flex items-center justify-center transition-colors cursor-pointer">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                </svg>
+            </button>
+
+            <p class="text-[11px] tracking-[0.2em] text-neutral-400 uppercase mb-1">ONE ART TAIPEI | IART GALLERY</p>
+            <h3 class="text-lg sm:text-xl font-medium tracking-wider text-[#1a1a1a] mb-4">
+                作品典藏洽詢
+            </h3>
+
+            <!-- 選中作品摘要卡片 -->
+            <div class="flex items-center gap-3.5 bg-neutral-50 border border-neutral-200/80 rounded p-3 mb-5">
+                <img id="inquiry-thumb" src="" alt="" class="w-14 h-14 object-cover bg-white rounded-xs flex-shrink-0">
+                <div class="min-w-0 flex-1">
+                    <p id="inquiry-artist" class="text-xs text-neutral-500 truncate"></p>
+                    <p id="inquiry-title" class="text-sm font-medium text-[#1a1a1a] truncate"></p>
+                    <p id="inquiry-specs" class="text-[11px] text-neutral-500 truncate mt-0.5"></p>
+                </div>
+            </div>
+
+            <!-- 方案 1：一鍵啟動預設 Email App -->
+            <a id="mailto-direct-link"
+               href="mailto:iat@iart.tw"
+               class="w-full flex items-center justify-center gap-2 bg-[#0d0d0d] hover:bg-neutral-800 text-white text-sm font-medium tracking-[0.12em] py-3.5 px-4 rounded-md transition-colors mb-3">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+                </svg>
+                開啟 Email 軟體寄送洽詢
+            </a>
+
+            <!-- 方案 2：針對手機內建瀏覽器 (LINE / IG) 無法跳轉信箱的貼心備案 -->
+            <button onclick="copyInquiryDetails()"
+                    class="w-full flex items-center justify-center gap-2 bg-white hover:bg-neutral-50 text-[#1a1a1a] border border-neutral-300 text-xs sm:text-sm font-medium tracking-[0.08em] py-3 px-4 rounded-md transition-colors cursor-pointer">
+                <svg class="w-4 h-4 text-neutral-600" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/>
+                </svg>
+                複製洽詢內容與信箱 (iat@iart.tw)
+            </button>
+
+            <!-- 複製成功提示 -->
+            <p id="copy-feedback" class="hidden text-center text-xs text-emerald-700 font-medium mt-3">
+                ✓ 已複製作品洽詢內容與信箱 iat@iart.tw，您可直接貼上寄出！
+            </p>
+
+            <p class="text-[11px] text-neutral-400 text-center mt-4 leading-relaxed">
+                若您使用 LINE 或 Instagram 掃描開啟本頁，無法直接啟動郵件程式時，請點選上方「複製洽詢內容」。
+            </p>
+        </div>
+    </div>
+
+    <!-- =========================================================
+         JAVASCRIPT 邏輯：輪播、Google Sheets 庫存同步、互動控制
+         ========================================================= -->
+    <script>
+        /**
+         * =========================================================================
+         * 【管理員設定區】之後只需要修改這裡的設定即可更新展位號碼與 Google Sheets！
+         * =========================================================================
+         */
+        const GALLERY_CONFIG = {
+            boothNumber: "Room 0000", // 展位確定後，直接修改這裡的文字（例如 "Room 1005"）
+            inquiryEmail: "iat@iart.tw",
+            // 將 Google Sheets「發布到網路」選擇 CSV 格式後的網址貼在下方雙引號內：
+            // 欄位名稱建議：id, artist, title, specs, price, status, image
+            googleSheetCsvUrl: "" 
+        };
+
+        // 預設示範作品資料庫 (當尚未填入 googleSheetCsvUrl 時顯示，方便預覽與測試 12 件縮圖捲動)
+        const FALLBACK_ARTWORKS = [
+            {
+                id: "1",
+                artist: "小澤香奈子 Kanako Ozawa",
+                title: "Cloud Dreamer 雲端夢遊者",
+                specs: "陶土、釉彩 Ceramic, glaze｜26 × 22 × 28 cm｜2026",
+                price: "NT$ 145,000",
+                status: "available", // available 或 sold
+                image: "https://images.unsplash.com/photo-1578749556568-bc2c40e68b61?auto=format&fit=crop&w=1200&q=85"
+            },
+            {
+                id: "2",
+                artist: "小澤香奈子 Kanako Ozawa",
+                title: "Whisper of Breeze 微風低語",
+                specs: "陶土、天然漆 Ceramic, urushi lacquer｜21 × 19 × 24 cm｜2026",
+                price: "已售出 / SOLD",
+                status: "sold",
+                image: "https://images.unsplash.com/photo-1610701596007-11502861dcfa?auto=format&fit=crop&w=1200&q=85"
+            },
+            {
+                id: "3",
+                artist: "小澤香奈子 Kanako Ozawa",
+                title: "Floating Realities I 漂浮現實 I",
+                specs: "陶土、釉彩 Ceramic, glaze｜30 × 25 × 32 cm｜2026",
+                price: "NT$ 168,000",
+                status: "available",
+                image: "https://images.unsplash.com/photo-1565193566173-7a0ee3dbe261?auto=format&fit=crop&w=1200&q=85"
+            },
+            {
+                id: "4",
+                artist: "小澤香奈子 Kanako Ozawa",
+                title: "Soft Advocate 溫柔的擁護者",
+                specs: "陶土、金箔 Ceramic, gold leaf｜18 × 16 × 22 cm｜2025",
+                price: "NT$ 120,000",
+                status: "available",
+                image: "https://images.unsplash.com/photo-1581783342308-f792dbdd27c5?auto=format&fit=crop&w=1200&q=85"
+            },
+            {
+                id: "5",
+                artist: "小澤香奈子 Kanako Ozawa",
+                title: "Morninglogiae 晨光物語",
+                specs: "陶土、釉彩 Ceramic, glaze｜24 × 20 × 25 cm｜2025",
+                price: "價格請洽詢",
+                status: "available",
+                image: "https://images.unsplash.com/photo-1603204077779-bed963ea7d0e?auto=format&fit=crop&w=1200&q=85"
+            },
+            {
+                id: "6",
+                artist: "小澤香奈子 Kanako Ozawa",
+                title: "Silent Sanctuary 靜謐之境",
+                specs: "陶土、天然漆 Ceramic, urushi｜28 × 24 × 30 cm｜2026",
+                price: "NT$ 180,000",
+                status: "available",
+                image: "https://images.unsplash.com/photo-1579783902614-a3fb3927b6a5?auto=format&fit=crop&w=1200&q=85"
+            },
+            {
+                id: "7",
+                artist: "小澤香奈子 Kanako Ozawa",
+                title: "Small Living No.4 日常微光",
+                specs: "陶土、釉彩 Ceramic, glaze｜15 × 14 × 19 cm｜2025",
+                price: "已售出 / SOLD",
+                status: "sold",
+                image: "https://images.unsplash.com/photo-1513519245088-0e12902e5a38?auto=format&fit=crop&w=1200&q=85"
+            },
+            {
+                id: "8",
+                artist: "小澤香奈子 Kanako Ozawa",
+                title: "Moonlight Reverie 月光遐想",
+                specs: "陶土、白釉 Ceramic, white glaze｜22 × 20 × 26 cm｜2026",
+                price: "NT$ 138,000",
+                status: "available",
+                image: "https://images.unsplash.com/photo-1578301978693-85fa9c0320b9?auto=format&fit=crop&w=1200&q=85"
+            },
+            {
+                id: "9",
+                artist: "小澤香奈子 Kanako Ozawa",
+                title: "Stillness in Motion 動中之靜",
+                specs: "陶土、釉彩 Ceramic, glaze｜27 × 23 × 29 cm｜2026",
+                price: "NT$ 155,000",
+                status: "available",
+                image: "https://images.unsplash.com/photo-1577083552431-6e5fd01988ec?auto=format&fit=crop&w=1200&q=85"
+            },
+            {
+                id: "10",
+                artist: "小澤香奈子 Kanako Ozawa",
+                title: "Tender Horizon 溫潤地平線",
+                specs: "陶土、天然漆 Ceramic, urushi｜20 × 18 × 21 cm｜2025",
+                price: "NT$ 125,000",
+                status: "available",
+                image: "https://images.unsplash.com/photo-1549490349-8643362247b5?auto=format&fit=crop&w=1200&q=85"
+            }
+        ];
+
+        let artworks = [];
+        let currentIndex = 0;
+
+        // =========================================================================
+        // 1. 初始化頁面與事件監聽
+        // =========================================================================
+        document.addEventListener("DOMContentLoaded", () => {
+            // 套用展位號碼
+            document.getElementById("booth-number").textContent = GALLERY_CONFIG.boothNumber;
+
+            // 啟動 Hero 輪播 (Delay: 3000ms, Transition: 1800ms ease-out)
+            initHeroCarousel();
+
+            // 啟動頁面滾動漸入漸出動畫
+            initScrollReveal();
+
+            // 載入作品資料 (優先讀取 Google Sheets，若未設定則使用示範資料)
+            loadArtworksData();
+
+            // 鍵盤 ESC 關閉全螢幕燈箱或洽詢視窗
+            document.addEventListener("keydown", (e) => {
+                if (e.key === "Escape") {
+                    closeLightbox();
+                    closeInquiryModal();
+                } else if (e.key === "ArrowRight" || e.key === "ArrowDown") {
+                    if (document.getElementById("lightbox-modal").classList.contains("hidden") &&
+                        document.getElementById("inquiry-modal").classList.contains("hidden")) {
+                        selectArtwork((currentIndex + 1) % artworks.length);
+                    }
+                } else if (e.key === "ArrowLeft" || e.key === "ArrowUp") {
+                    if (document.getElementById("lightbox-modal").classList.contains("hidden") &&
+                        document.getElementById("inquiry-modal").classList.contains("hidden")) {
+                        selectArtwork((currentIndex - 1 + artworks.length) % artworks.length);
+                    }
+                }
+            });
+        });
+
+        // =========================================================================
+        // 2. Hero 背景輪播 (Figma Smart Animate 規格)
+        // =========================================================================
+        function initHeroCarousel() {
+            const slides = document.querySelectorAll("#hero-carousel .hero-slide");
+            if (slides.length <= 1) return;
+
+            let activeSlide = 0;
+            // 每 3000ms 觸發切換，CSS transition 為 1800ms ease-out
+            setInterval(() => {
+                slides[activeSlide].classList.remove("active");
+                activeSlide = (activeSlide + 1) % slides.length;
+                slides[activeSlide].classList.add("active");
+            }, 3000);
+        }
+
+        // =========================================================================
+        // 3. 頁面上下滑動漸入漸出 (IntersectionObserver)
+        // =========================================================================
+        function initScrollReveal() {
+            const sections = document.querySelectorAll(".reveal-section");
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach((entry) => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add("is-visible");
+                    } else {
+                        // 離開視窗時淡出，達成上下滑動皆有漸入漸出效果
+                        entry.target.classList.remove("is-visible");
+                    }
+                });
+            }, {
+                threshold: 0.12
+            });
+
+            sections.forEach((sec) => observer.observe(sec));
+        }
+
+        // =========================================================================
+        // 4. Google Sheets CSV 作品清單讀取與庫存同步
+        // =========================================================================
+        function loadArtworksData() {
+            const csvUrl = GALLERY_CONFIG.googleSheetCsvUrl.trim();
+            if (!csvUrl) {
+                artworks = FALLBACK_ARTWORKS;
+                renderThumbnails();
+                selectArtwork(0, false);
+                return;
+            }
+
+            const loader = document.getElementById("loading-indicator");
+            loader.classList.remove("hidden");
+
+            Papa.parse(csvUrl, {
+                download: true,
+                header: true,
+                skipEmptyLines: true,
+                complete: function(results) {
+                    loader.classList.add("hidden");
+                    if (results.data && results.data.length > 0) {
+                        artworks = results.data.map((row, idx) => {
+                            const rawPrice = (row.price || row["價格"] || "價格請洽詢").trim();
+                            const rawStatus = (row.status || row["狀態"] || "").trim().toLowerCase();
+                            const isSold = rawPrice.includes("售出") || 
+                                           rawPrice.toLowerCase().includes("sold") || 
+                                           rawStatus === "sold" || 
+                                           rawStatus === "已售出";
+
+                            return {
+                                id: row.id || String(idx + 1),
+                                artist: (row.artist || row["藝術家"] || "小澤香奈子 Kanako Ozawa").trim(),
+                                title: (row.title || row["作品名稱"] || "無題").trim(),
+                                specs: (row.specs || row["媒材尺寸年份"] || "").trim(),
+                                price: isSold ? "已售出 / SOLD" : rawPrice,
+                                status: isSold ? "sold" : "available",
+                                image: (row.image || row["圖片網址"] || "").trim()
+                            };
+                        }).filter(item => item.image !== "");
+
+                        if (artworks.length === 0) artworks = FALLBACK_ARTWORKS;
+                    } else {
+                        artworks = FALLBACK_ARTWORKS;
+                    }
+
+                    renderThumbnails();
+                    selectArtwork(0, false);
+                },
+                error: function() {
+                    loader.classList.add("hidden");
+                    artworks = FALLBACK_ARTWORKS;
+                    renderThumbnails();
+                    selectArtwork(0, false);
+                }
+            });
+        }
+
+        // =========================================================================
+        // 5. 渲染右側縮圖列與選中作品切換
+        // =========================================================================
+        function renderThumbnails() {
+            const strip = document.getElementById("thumbnail-strip");
+            strip.innerHTML = "";
+
+            artworks.forEach((art, index) => {
+                const btn = document.createElement("button");
+                btn.type = "button";
+                btn.setAttribute("aria-label", `檢視作品：${art.title}`);
+                btn.className = `thumb-item relative w-12 h-12 sm:w-[50px] sm:h-[50px] bg-neutral-100 border-2 border-transparent overflow-hidden flex-shrink-0 cursor-pointer focus:outline-none ${index === currentIndex ? "active" : "opacity-80 hover:opacity-100"}`;
+                btn.onclick = () => selectArtwork(index);
+
+                const img = document.createElement("img");
+                img.src = art.image;
+                img.alt = art.title;
+                img.loading = "lazy";
+                img.className = "w-full h-full object-cover pointer-events-none";
+                img.onerror = function() {
+                    this.src = "https://placehold.co/200x200/f3f3f3/999999?text=IART";
+                };
+
+                btn.appendChild(img);
+
+                // 若作品已售出，縮圖右下角顯示極細緻的紅點標記 (Red Dot)
+                if (art.status === "sold") {
+                    const soldDot = document.createElement("span");
+                    soldDot.className = "absolute bottom-1 right-1 w-2 h-2 rounded-full bg-[#c83e37] ring-1 ring-white";
+                    soldDot.title = "已售出";
+                    btn.appendChild(soldDot);
+                }
+
+                strip.appendChild(btn);
+            });
+        }
+
+        function selectArtwork(index, animate = true) {
+            if (!artworks[index]) return;
+            currentIndex = index;
+            const art = artworks[index];
+
+            // 更新主圖與淡入動畫
+            const mainImg = document.getElementById("main-artwork-img");
+            if (animate) {
+                mainImg.classList.remove("artwork-fade");
+                void mainImg.offsetWidth; // 觸發 reflow 重啟動畫
+                mainImg.classList.add("artwork-fade");
+            }
+            mainImg.src = art.image;
+            mainImg.alt = `${art.artist} - ${art.title}`;
+            mainImg.onerror = function() {
+                this.src = "https://placehold.co/800x800/f5f5f5/888888?text=IART+GALLERY";
+            };
+
+            // 更新文字資訊
+            document.getElementById("artwork-artist").textContent = art.artist;
+            document.getElementById("artwork-title").textContent = art.title;
+            document.getElementById("artwork-specs").textContent = art.specs;
+
+            // 更新價格或已售出狀態
+            const priceEl = document.getElementById("artwork-price");
+            const inquireBtn = document.getElementById("inquire-btn");
+
+            if (art.status === "sold") {
+                priceEl.innerHTML = `<span class="inline-flex items-center gap-1.5 text-[#c83e37] font-medium"><span class="w-2 h-2 rounded-full bg-[#c83e37]"></span>${art.price}</span>`;
+                inquireBtn.textContent = "已售出 / 洽詢同系列";
+                inquireBtn.classList.remove("bg-[#0d0d0d]");
+                inquireBtn.classList.add("bg-neutral-700");
+            } else {
+                priceEl.textContent = art.price;
+                inquireBtn.textContent = "洽詢購買";
+                inquireBtn.classList.remove("bg-neutral-700");
+                inquireBtn.classList.add("bg-[#0d0d0d]");
+            }
+
+            // 更新縮圖高亮狀態並自動將選中縮圖捲動至可視範圍
+            const thumbButtons = document.querySelectorAll("#thumbnail-strip .thumb-item");
+            thumbButtons.forEach((btn, idx) => {
+                if (idx === index) {
+                    btn.classList.add("active");
+                    btn.classList.remove("opacity-80");
+                    btn.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" });
+                } else {
+                    btn.classList.remove("active");
+                    btn.classList.add("opacity-80");
+                }
+            });
+
+            // 更新計數器
+            document.getElementById("artwork-counter").textContent = `${index + 1} / ${artworks.length}`;
+        }
+
+        // 點擊上下箭頭捲動縮圖列
+        function scrollThumbnails(direction) {
+            const strip = document.getElementById("thumbnail-strip");
+            const isDesktop = window.innerWidth >= 1024;
+            const scrollAmount = 220;
+
+            if (isDesktop) {
+                strip.scrollBy({ top: direction * scrollAmount, behavior: "smooth" });
+            } else {
+                strip.scrollBy({ left: direction * scrollAmount, behavior: "smooth" });
+            }
+        }
+
+        // =========================================================================
+        // 6. 全螢幕大圖燈箱控制 (Lightbox)
+        // =========================================================================
+        function openLightbox() {
+            const art = artworks[currentIndex];
+            if (!art) return;
+
+            const modal = document.getElementById("lightbox-modal");
+            document.getElementById("lightbox-img").src = art.image;
+            document.getElementById("lightbox-caption-title").textContent = `${art.artist} — ${art.title}`;
+            document.getElementById("lightbox-caption-specs").textContent = `${art.specs}  |  ${art.price}`;
+
+            modal.classList.remove("hidden");
+            requestAnimationFrame(() => {
+                modal.classList.remove("opacity-0");
+            });
+            document.body.style.overflow = "hidden";
+        }
+
+        function closeLightbox() {
+            const modal = document.getElementById("lightbox-modal");
+            if (modal.classList.contains("hidden")) return;
+
+            modal.classList.add("opacity-0");
+            setTimeout(() => {
+                modal.classList.add("hidden");
+                document.body.style.overflow = "";
+            }, 250);
+        }
+
+        function closeLightboxOnBackdrop(e) {
+            if (e.target.id === "lightbox-modal") {
+                closeLightbox();
+            }
+        }
+
+        // =========================================================================
+        // 7. 藏家洽詢購買視窗與 Email / 複製功能
+        // =========================================================================
+        function openInquiryModal() {
+            const art = artworks[currentIndex];
+            if (!art) return;
+
+            document.getElementById("inquiry-thumb").src = art.image;
+            document.getElementById("inquiry-artist").textContent = art.artist;
+            document.getElementById("inquiry-title").textContent = art.title;
+            document.getElementById("inquiry-specs").textContent = `${art.specs} (${art.price})`;
+            document.getElementById("copy-feedback").classList.add("hidden");
+
+            // 組合標準 mailto 連結，自動填入信箱、主旨與作品明細
+            const subject = encodeURIComponent(`[ONE ART Taipei 作品洽詢] ${art.artist} - ${art.title}`);
+            const body = encodeURIComponent(
+                `愛上藝廊 IART GALLERY 您好：\n\n` +
+                `我在 ONE ART Taipei 線上展廳瀏覽到以下作品，希望能進一步了解作品細節與典藏資訊：\n\n` +
+                `・藝術家：${art.artist}\n` +
+                `・作品名稱：${art.title}\n` +
+                `・作品規格：${art.specs}\n` +
+                `・標示狀態：${art.price}\n\n` +
+                `我的聯絡稱呼：\n` +
+                `我的聯絡電話：\n\n` +
+                `謝謝您！`
+            );
+
+            document.getElementById("mailto-direct-link").href = `mailto:${GALLERY_CONFIG.inquiryEmail}?subject=${subject}&body=${body}`;
+
+            document.getElementById("inquiry-modal").classList.remove("hidden");
+            document.body.style.overflow = "hidden";
+        }
+
+        function closeInquiryModal() {
+            const modal = document.getElementById("inquiry-modal");
+            if (modal.classList.contains("hidden")) return;
+            modal.classList.add("hidden");
+            document.body.style.overflow = "";
+        }
+
+        function closeInquiryOnBackdrop(e) {
+            if (e.target.id === "inquiry-modal") {
+                closeInquiryModal();
+            }
+        }
+
+        function copyInquiryDetails() {
+            const art = artworks[currentIndex];
+            const textToCopy = 
+                `收件信箱：${GALLERY_CONFIG.inquiryEmail}\n` +
+                `主旨：[ONE ART Taipei 作品洽詢] ${art.artist} - ${art.title}\n` +
+                `----------------------------\n` +
+                `愛上藝廊您好，我想洽詢以下作品：\n` +
+                `藝術家：${art.artist}\n` +
+                `作品名稱：${art.title}\n` +
+                `作品規格：${art.specs}\n` +
+                `標示狀態：${art.price}`;
+
+            // 使用 textarea + execCommand('copy') 確保在所有環境與 iFrame 內皆可穩定複製
+            const tempInput = document.createElement("textarea");
+            tempInput.value = textToCopy;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            document.execCommand("copy");
+            document.body.removeChild(tempInput);
+
+            document.getElementById("copy-feedback").classList.remove("hidden");
+        }
+    </script>
+</body>
+</html>
