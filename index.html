@@ -131,21 +131,21 @@ body, h1, h2, h3, p, span, button, a {
 <body class="bg-white text-[#1a1a1a] selection:bg-black selection:text-white">
 
     <header class="relative w-full min-h-[85vh] md:min-h-[90vh] flex items-center justify-center overflow-hidden bg-neutral-900 text-white">
-    <!-- 背景輪播圖層（請確認括號內的檔名與資料夾內一致） -->
-    <div id="hero-slideshow" class="absolute inset-0 z-0">
+    <!-- 背景輪播圖層：ID 已修正為 hero-carousel 與下方 JS 對應 -->
+    <div id="hero-carousel" class="absolute inset-0 z-0">
         <div class="hero-slide active" style="background-image: url('hero-1.jpg');"></div>
         <div class="hero-slide" style="background-image: url('hero-2.jpg');"></div>
         <div class="hero-slide" style="background-image: url('hero-3.jpg');"></div>
         <div class="hero-slide" style="background-image: url('hero-4.jpg');"></div>
-        <!-- 深色遮罩層：確保上方白色文字清晰可讀 -->
-        <div class="absolute inset-0 bg-black/45"></div>
+        <!-- 深色遮罩層：加上 z-[2] 確保壓在輪播圖上方 -->
+        <div class="absolute inset-0 z-[2] bg-black/45"></div>
     </div>
 
     <!-- 前景文字與按鈕層 -->
     <div class="relative z-10 max-w-4xl mx-auto px-6 py-24 md:py-32 text-center flex flex-col items-center justify-center">
         
-        <!-- Logo 與主標題 -->
-        <div class="flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4 mb-3">
+        <!-- Logo 與主標題：gap 加大為 gap-4 sm:gap-7 拉開兩者間距 -->
+        <div class="flex flex-col sm:flex-row items-center justify-center gap-4 sm:gap-7 mb-3">
             <img src="logo-white.png" alt="IART GALLERY" class="h-16 md:h-20 w-auto object-contain drop-shadow-[0_0_8px_rgba(255,255,255,0.75)]">
             <h1 style="font-family: 'PingFang TC', '蘋方-繁', sans-serif;" class="text-3xl sm:text-4xl md:text-[42px] font-medium tracking-[0.06em] text-white ocula-glow leading-tight">
                 IART GALLERY
@@ -162,20 +162,20 @@ body, h1, h2, h3, p, span, button, a {
             成立於2014年秋季的愛上藝廊，以半開放式的空間規劃拉近與民眾的互動，營造出親和之感；如美術館般沈靜的展間與當代藝術展覽的策劃與推廣，分享雋永的藝術創作，實踐愛上藝廊以藝術療癒、轉化心境、使美學融入生活的志願，亦為這瞬息萬變的世代與這座科技之城，帶來一股溫厚宜人的藝術氛圍。
         </p>
 
-        <!-- 加入藝術之友按鈕 -->
+        <!-- 加入藝術之友按鈕：加上 rounded-md 倒圓角 -->
         <a href="https://docs.google.com/forms/d/1RbbNerfNEy_SdmrUprGuWbsTOTQpzF59WiwfxNvuk0g/edit" target="_blank" rel="noopener noreferrer"
-           class="inline-block px-10 py-3.5 bg-black/80 hover:bg-black text-white text-sm tracking-[0.15em] border border-white/25 transition-all duration-300 mb-8">
+           class="inline-block px-10 py-3.5 bg-black/80 hover:bg-black text-white text-sm tracking-[0.15em] border border-white/25 rounded-md transition-all duration-300 mb-8">
             加入藝術之友
         </a>
 
-        <!-- 社群按鈕 -->
+        <!-- 社群按鈕：加上 rounded-md 倒圓角 -->
         <div class="flex items-center justify-center gap-4">
             <a href="https://www.facebook.com/gallery.iart" target="_blank" rel="noopener noreferrer" aria-label="Facebook"
-               class="w-10 h-10 bg-black/75 hover:bg-black border border-white/20 flex items-center justify-center text-white transition-all duration-300">
+               class="w-10 h-10 bg-black/75 hover:bg-black border border-white/20 rounded-md flex items-center justify-center text-white transition-all duration-300">
                 <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M18 2h-3a5 5 0 00-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 011-1h3z"/></svg>
             </a>
             <a href="https://www.instagram.com/iart_gallery/" target="_blank" rel="noopener noreferrer" aria-label="Instagram"
-               class="w-10 h-10 bg-black/75 hover:bg-black border border-white/20 flex items-center justify-center text-white transition-all duration-300">
+               class="w-10 h-10 bg-black/75 hover:bg-black border border-white/20 rounded-md flex items-center justify-center text-white transition-all duration-300">
                 <svg class="w-4 h-4 stroke-current fill-none" stroke-width="2" viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1112.63 8 4 4 0 0116 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>
             </a>
         </div>
