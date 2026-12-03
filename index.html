@@ -107,8 +107,9 @@ body, h1, h2, h3, p, span, button, a {
         }
 
         .thumb-item.active {
-            border-color: #111111;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+            transform: scale(1.12);
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.16);
+            z-index: 10;
         }
 
         /* 主作品切換淡入動畫 */
@@ -154,7 +155,7 @@ body, h1, h2, h3, p, span, button, a {
 
         <!-- 副標題與展位號碼 -->
         <p class="text-lg sm:text-xl md:text-[22px] font-medium tracking-[0.08em] text-white/95 mb-8 md:mb-10 drop-shadow">
-            愛上藝廊 <span class="mx-2 font-light opacity-75">|</span> <span id="booth-number">Room 1108</span>
+            愛上藝廊 <span class="mx-2 font-light opacity-75"></span> <span id="booth-number">Room 1108</span>
         </p>
 
         <!-- 藝廊簡介 -->
@@ -162,20 +163,20 @@ body, h1, h2, h3, p, span, button, a {
             成立於2014年秋季的愛上藝廊，以半開放式的空間規劃拉近與民眾的互動，營造出親和之感；如美術館般沈靜的展間與當代藝術展覽的策劃與推廣，分享雋永的藝術創作，實踐愛上藝廊以藝術療癒、轉化心境、使美學融入生活的志願，亦為這瞬息萬變的世代與這座科技之城，帶來一股溫厚宜人的藝術氛圍。
         </p>
 
-        <!-- 加入藝術之友按鈕：加上 rounded-md 倒圓角 -->
+       <!-- 加入藝術之友按鈕（滑鼠懸停顏色變淡） -->
         <a href="https://docs.google.com/forms/d/1RbbNerfNEy_SdmrUprGuWbsTOTQpzF59WiwfxNvuk0g/edit" target="_blank" rel="noopener noreferrer"
-           class="inline-block px-10 py-3.5 bg-black/80 hover:bg-black text-white text-sm tracking-[0.15em] border border-white/25 rounded-md transition-all duration-300 mb-8">
+           class="inline-block px-10 py-3.5 bg-black/80 hover:bg-black/45 text-white text-sm tracking-[0.15em] border border-white/25 rounded-md transition-all duration-300 mb-8">
             加入藝術之友
         </a>
 
-        <!-- 社群按鈕：加上 rounded-md 倒圓角 -->
+        <!-- 社群按鈕（滑鼠懸停顏色變淡） -->
         <div class="flex items-center justify-center gap-4">
             <a href="https://www.facebook.com/gallery.iart" target="_blank" rel="noopener noreferrer" aria-label="Facebook"
-               class="w-10 h-10 bg-black/75 hover:bg-black border border-white/20 rounded-md flex items-center justify-center text-white transition-all duration-300">
+               class="w-10 h-10 bg-black/75 hover:bg-black/40 border border-white/20 rounded-md flex items-center justify-center text-white transition-all duration-300">
                 <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M18 2h-3a5 5 0 00-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 011-1h3z"/></svg>
             </a>
             <a href="https://www.instagram.com/iart_gallery/" target="_blank" rel="noopener noreferrer" aria-label="Instagram"
-               class="w-10 h-10 bg-black/75 hover:bg-black border border-white/20 rounded-md flex items-center justify-center text-white transition-all duration-300">
+               class="w-10 h-10 bg-black/75 hover:bg-black/40 border border-white/20 rounded-md flex items-center justify-center text-white transition-all duration-300">
                 <svg class="w-4 h-4 stroke-current fill-none" stroke-width="2" viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1112.63 8 4 4 0 0116 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>
             </a>
         </div>
@@ -207,7 +208,8 @@ body, h1, h2, h3, p, span, button, a {
             <div class="w-full lg:flex-1 flex flex-col items-center lg:pl-16">
                 
                 <!-- 作品大圖框架 (點擊開啟全螢幕 Lightbox) -->
-                <div class="group relative w-full max-w-[540px] aspect-square bg-[#f7f7f7] flex items-center justify-center overflow-hidden cursor-zoom-in mb-7"
+               <!-- 作品大圖框架（底色透明） -->
+                <div class="group relative w-full max-w-[540px] aspect-square bg-transparent flex items-center justify-center overflow-hidden cursor-zoom-in mb-7"
                      onclick="openLightbox()"
                      title="點擊全螢幕檢視作品細節">
                     <img id="main-artwork-img" 
@@ -215,7 +217,6 @@ body, h1, h2, h3, p, span, button, a {
                          alt="Selected Artwork" 
                          class="w-full h-full object-contain transition-transform duration-500 group-hover:scale-[1.02]">
                     
-                    <!-- 角落極簡放大提示圖示 -->
                     <div class="absolute bottom-3 right-3 bg-white/85 backdrop-blur-sm text-neutral-700 p-2 rounded-full opacity-70 group-hover:opacity-100 transition-opacity shadow-sm pointer-events-none">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M11 19a8 8 0 100-16 8 8 0 000 16zm0-11v6m-3-3h6"/>
@@ -223,33 +224,26 @@ body, h1, h2, h3, p, span, button, a {
                     </div>
                 </div>
 
-                <!-- 作品文字資訊區 (完全比照設計圖置中排布) -->
-                <div class="w-full max-w-[540px] text-center space-y-1.5 px-2">
-                    <!-- 藝術家中文名 英文名 -->
+                <!-- 作品文字資訊區（年份尺寸一行、媒材一行、空行後顯示價格） -->
+                <div class="w-full max-w-[540px] text-center space-y-1 px-2">
                     <p id="artwork-artist" class="text-[15px] sm:text-base font-medium tracking-[0.06em] text-[#1a1a1a]">
-                        小澤香奈子 Kanako Ozawa
+                        小澤香奈子
                     </p>
-                    <!-- 作品名稱 -->
                     <h3 id="artwork-title" class="text-base sm:text-[17px] font-medium tracking-[0.05em] text-[#1a1a1a]">
-                        作品名稱
+                        Big Bloom -good morning
                     </h3>
-                    <!-- 作品媒材、尺寸、年份 -->
-                    <p id="artwork-specs" class="text-xs sm:text-[13px] text-neutral-500 tracking-[0.04em] pt-1">
-                        作品媒材、尺寸、年份
+                    <p id="artwork-year-size" class="text-xs sm:text-[13px] text-neutral-500 tracking-[0.04em] pt-1">
+                        2025, 116.7 x 91 cm
                     </p>
-                    <!-- 作品價格 / 已售出狀態 -->
-                    <div class="pt-1 pb-4">
-                        <span id="artwork-price" class="inline-block text-xs sm:text-[13px] text-neutral-600 tracking-[0.06em]">
-                            價格請洽詢
+                    <p id="artwork-material" class="text-xs sm:text-[13px] text-neutral-500 tracking-[0.04em]">
+                        木板、壓克力、沙 Wooden Panel, Acrylic, Sand
+                    </p>
+                    <!-- 空一行再顯示價格 -->
+                    <div class="pt-4 pb-4">
+                        <span id="artwork-price" class="inline-block text-xs sm:text-[13px] text-neutral-700 tracking-[0.06em]">
+                            NTD 434,000
                         </span>
                     </div>
-
-                    <!-- 洽詢購買按鈕 -->
-                    <div>
-                        <button id="inquire-btn"
-                                onclick="openInquiryModal()"
-                                class="inline-flex items-center justify-center bg-[#0d0d0d] hover:bg-neutral-800 active:scale-[0.99] text-white text-sm sm:text-[15px] font-medium tracking-[0.18em] px-14 sm:px-16 py-3 rounded-md transition-all duration-200 shadow-sm cursor-pointer">
-                            洽詢購買
                         </button>
                     </div>
                 </div>
@@ -314,23 +308,20 @@ body, h1, h2, h3, p, span, button, a {
             </h2>
         </div>
 
-        <!-- 藝術家左右雙欄佈局 (比照設計圖比例) -->
-        <div class="max-w-[920px] mx-auto flex flex-col md:flex-row items-center md:items-start justify-center gap-10 md:gap-14 lg:gap-16">
-            
-            <!-- 左欄：藝術家肖像、中英文姓名與學經歷 -->
-            <div class="w-full max-w-[260px] flex-shrink-0 flex flex-col items-center md:items-start text-center md:text-left">
-                <div class="w-[210px] sm:w-[225px] aspect-[4/5] bg-neutral-100 overflow-hidden mb-5">
+        <!-- 左欄：藝術家肖像、中英文姓名與學經歷（文字寬度完全鎖定在圖片寬度內） -->
+            <div class="w-[210px] sm:w-[225px] flex-shrink-0 flex flex-col items-center md:items-start text-center md:text-left">
+                <div class="w-full aspect-[4/5] bg-neutral-100 overflow-hidden mb-5">
                     <img id="artist-portrait" 
                          src="kanako ozawa.jpg" 
                          alt="小澤香奈子 Kanako Ozawa" 
                          class="w-full h-full object-cover">
                 </div>
 
-                <h3 id="artist-bio-name" class="text-[17px] sm:text-[19px] font-medium tracking-[0.04em] text-[#1a1a1a] mb-4">
+                <h3 id="artist-bio-name" class="w-full text-[16px] sm:text-[17px] font-medium tracking-[0.02em] text-[#1a1a1a] mb-4">
                     小澤香奈子 Kanako Ozawa
                 </h3>
 
-                <div id="artist-education" class="text-xs sm:text-[13px] leading-[1.85] text-neutral-600 space-y-0.5">
+                <div id="artist-education" class="w-full text-xs sm:text-[13px] leading-[1.85] text-neutral-600 space-y-0.5 break-words">
                     <p>1988 生於日本千葉縣</p>
                     <p>2010 畢業於東京工藝大學 媒體藝術系</p>
                     <p>2011 於“Art-studio Petite poupee”學習雕塑造型</p>
@@ -743,7 +734,7 @@ body, h1, h2, h3, p, span, button, a {
                 const btn = document.createElement("button");
                 btn.type = "button";
                 btn.setAttribute("aria-label", `檢視作品：${art.title}`);
-                btn.className = `thumb-item relative w-12 h-12 sm:w-[50px] sm:h-[50px] bg-neutral-100 border-2 border-transparent overflow-hidden flex-shrink-0 cursor-pointer focus:outline-none ${index === currentIndex ? "active" : "opacity-80 hover:opacity-100"}`;
+                btn.className = `thumb-item relative w-12 h-12 sm:w-[50px] sm:h-[50px] bg-transparent overflow-hidden flex-shrink-0 cursor-pointer focus:outline-none ${index === currentIndex ? "active" : "opacity-80 hover:opacity-100"}`;
                 btn.onclick = () => selectArtwork(index);
 
                 const img = document.createElement("img");
@@ -790,7 +781,10 @@ body, h1, h2, h3, p, span, button, a {
             // 更新文字資訊
             document.getElementById("artwork-artist").textContent = art.artist;
             document.getElementById("artwork-title").textContent = art.title;
-            document.getElementById("artwork-specs").textContent = art.specs;
+            // 自動拆分為「年份與尺寸」一行、「媒材」一行
+            const specParts = art.specs.split(/[｜|]/).map(s => s.trim());
+            document.getElementById("artwork-year-size").textContent = specParts[0] || "";
+            document.getElementById("artwork-material").textContent = specParts[1] || "";
 
             // 更新價格或已售出狀態
             const priceEl = document.getElementById("artwork-price");
